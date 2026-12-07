@@ -828,7 +828,7 @@ export const mapData = `
 :ddk3,3@A无最大数、B有最小数：[n]同样是一个有理数[n]例如A={x@Q|x<2}[n]B={x@Q|x>=2}
 :ddk3,4@A无最大数、B无最小数：[n]代表在有理数集中[n]有一个空隙[n]就用来定义无理数[n]例如A={x@Q|x*x<2}[n]B={x@Q|x*x>2}
 :%,4#Vx:((x@R&0r<=x)>[n]Ey:(y@R&0r<=y&y*y=x))[n]#p
-:%,4$[[dsqrt]]解锁开方运算sqrt
+:%,4$[[dsqrt]]解锁开方运算sqrt 
 :dZn,2#$x@Q, $y@Q ⊢[n]Q2R($x)+Q2R($y)=Q2R($x+$y)[n]#d
 :%,5$[[dRn]]解锁实数常数定义[n]如dR0、dR-0.3[n]将引入实数0r和-0.3r
 :dQ<=,1#$x@R, $y@R, $z@R ⊢[n]($x+$y)+$z = $x+($y+$z)[n]#d
@@ -837,6 +837,7 @@ export const mapData = `
 :%,1$[[dR*]]解锁实数乘法运算
 :ddkeqv,3#Union(R)=Q[n]#p
 :%,1#$x@R, $y@R, $z@R,[n]$x>=0r, $y>=0r, $z>=0r ⊢[n]$x*($y+$z)=$x*$y+$x*$z[n]#d
+:%*,3$[[dR/]]解锁实数除法运算
 :%,2#$x@R, $y@R, $x>=0r, $y>=0r ⊢[n]sqrt($x)*sqrt($y)=sqrt($x*$y)[n]#d
 :%*,2$[[dQsqrt2]]解锁Q的二次扩张Qsqrt2
 :%,1#$x@Q, $y@Q ⊢[n]Q2R($x)*Q2R($y)=Q2R($x*$y)[n]#d
@@ -847,8 +848,12 @@ export const mapData = `
 :%,1#$x@R, $y@R, $z@R ⊢[n]$x*($y+$z)=$x*$y+$x*$z[n]#d
 :%,1#Va:((a@Pow(R)&~a={})[n] > Vx:(x@a>x<=Union(a)))[n]#p
 :%,1#Va:a<R&~a={}&[n]Eu:(u@R&Vx:(x@a>x<=u))[n]>Union(a)@R[n]#p
-:%,2$解锁谓词[n]柯西序列Cauchy
-
+:%*,2$[[dCauchy]]解锁谓词[n]柯西序列Cauchy
+:%,1#Vm:(m@Q>[n]Cauchy({(n,m)||n@N}))[n]#p
+:%,2#Cauchy({(n,Q(+1,Z(n+1,0)))||n@N})[n]#p
+:%,1$[[dCauchy2R]]解锁柯西序列到[n]戴德金分割实数[n]的转换函数Cauchy2R
+:%,0#[[Cauchy2R@R]]Vx:(Cauchy(x)>[n]Cauchy2R(x)@R)&[n]Vr:(r@R>Ex:(Cauchy(x)[n]&Cauchy2R(x)=r))[n]#p
+:%,1$获取9.99999999999999999999999999999999999999999999999999999999999999g推理素
 :mprd,3@用法：$$0是新谓词名[n]该名字不能在[D]或[P]中[n]以函数的形式出现过[n]即出现的$$0(...)是公式，不能是项
 :%,3@$$1是变量列表[n]是几元谓词就输入几个变量[n]如x,y,z[n]$$2是关于它们的性质的公式
 :%,3@例如定义三元谓词neq3表示[n]“三者两两不相等”[n]则$$0：neq3[n]$$1：x,y,z[n]$$2：~x=y&~x=z&~y=z

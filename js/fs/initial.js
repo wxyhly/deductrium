@@ -436,7 +436,8 @@ export function initFormalSystem(creative) {
         "dR<=": ["⊢$x@R>$y@R>($x<=$y <> $x<$y))", "集合符号定义", null],
         "dsqrt": ["⊢$x@R>($x>=0r>sqrt($x)={q@Q|(~0q<=q|q*q@$x)})", "集合符号定义", null],
         "dQsqrt2": ["⊢Qsqrt2={a@R|Ex:Ey:(x@Q&y@Q&a=Q2R(x)+Q2R(y)*sqrt(2r))}", "集合符号定义", null],
-        "dCauchy": ["⊢Vl:(l<NXQ>(Cauchy(l)<>(Ve:((e>=0q&~e=0q)>En:(n@N&VuVv:((u>=n&v>=n)>VluVlv:((u,lu)@l>(v,lv)@l>(lu-lv)*(lu-lv)<=e)))))))", "集合符号定义", null],
+        "dCauchy": ["⊢Vl:(l<NXQ>(Cauchy(l)<>(Vn:(n@N>E!q:(q@Q&(n,q)@l)))&Ve:((e@Q&e>=0q&~e=0q)>En:(n@N&VuVv:((u@N&v@N&u>=n&v>=n)>VluVlv:((u,lu)@l>(v,lv)@l>(lu-lv)*(lu-lv)<=e)))))))", "集合符号定义", null],
+        "dCauchy2R": ["⊢Cauchy(l)>Cauchy2R(l)={q@Q|En:(n@N&Ey:(y@Q&(n,y)@l&~q>=y))}", "集合符号定义", null],
         "< f />#实数": [],
         "< f />#数系": [],
     };
@@ -446,7 +447,7 @@ export function initFormalSystem(creative) {
         "ump": ["#nf($0,$2)>#nf($1,$2),#nf($0,$2)⊢(V$2:#nf($1,$2))", "元规则生成*", [["mp", [0, 1], []], ["a6", [], ["$1", "$2"]], ["mp", [-1, -2], []]]],
     };
     const consts = ["{}", "omega", "N", "Z", "+0", "-0", "Q", "R", "Qsqrt2"];
-    const fns = ["Union", "Pow", "S", "Pr1", "Pr2", "Z", "Q", "Q2R", "sqrt"];
+    const fns = ["Union", "Pow", "S", "Pr1", "Pr2", "Z", "Q", "Q2R", "sqrt", "Cauchy2R"];
     const verbs = ["Prime", "Equiv", "Order", "WellOrder", "Rel", "DdkCut", "Cauchy", "Point", "Line", "Plane", "Between", "Angle"];
     const sp = new SavesParser();
     sp.deserializeArr(fs, [consts, fns, verbs, [], sysAxioms, null, null]);
