@@ -628,7 +628,7 @@ export class FormalSystem {
             b > 1n ?
                 { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + "." + a + op + (b - 1n) } :
                 { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + ":" + isNat(a) + ",<d" + op + "1" },
-            { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + ":" + isNat(a) + ",:" + isNat(b - 1n) + ",<<d" + op + "2" },
+            { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + ":" + isNat(a) + (op === "*" ? ":" : ",:") + isNat(b - 1n) + ",<<d" + op + "2" },
             { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + "d" + b },
             op === "+" ? { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + "d" + (a + b) } : b === 1n ? { conditionIdxs: [], replaceValues: [], deductionIdx: ":" + isNat(a) + ",<.0+" } :
                 { conditionIdxs: [], replaceValues: vars, deductionIdx: vpre + `.${a * (b - 1n)}+${a}` },

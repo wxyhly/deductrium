@@ -54,7 +54,7 @@ export class Game {
         "5R6": "5不整除6", "dPrime": "解锁素数", "prm7": "7是素数", "ex!": "任何数都有阶乘", "infprm": "质数有无穷个",
         "aExt": "ZFC集合论", ".<i": "我包含我", "ext<": "我包含我", "empty": "千里之行，始于空集", ".zfc": "ZFC简化大礼包", "UUII": "交交并并",
         "a@a": "我给且只给所有不自己理发的人理发", "vwo": "一切皆可良序", "delAl": "不可数",
-        "d()": "确定坐标，精确制导", "dX": "笛卡尔：积，故我在", "dSd0": "皮亚诺，你被解雇啦！", "dZ": "正正负负(Z)",
+        "d()": "确定坐标，精确制导", "dX": "笛卡尔：积，故我在", "dSd0": "皮亚诺，你被解雇啦！", "dZ": "正正负负(Z)","dQ/": "乘乘除除(Q)",
         "type": "类型论", "ttrue": "真理之门", "ttsimplFn": "简化依赖函数", "ttactic1": "证明助手上线！", "ttEq": "相等类型", "AllTrue": "True的值都是true",
         "ttindnat": "自然数的归纳法", "tt1+1": "1+1=2类型论版", "ttindeq": "相等的归纳法", "0+x": "代入方程即可", "x+x": "代入方程即可", "1neq2": "1就是1，2就是2（not (eq 1 2)）", "tt5R7": "数论达人(5不整除7)",
         "S1S1": "顺时针一圈逆时针一圈，还是回到原点", "eqvid": "我等价我", "ttua": "泛等公理（ua）", "looprfl": "圆圈跟圆点不同伦（loop不是rfl）", "ttpierce": "原来皮尔士跟他们是一伙的", "lemlie": "排中律是个谎言！？",
@@ -143,7 +143,7 @@ export class Game {
                     return this.fsGui.getProps().findIndex(v => astmgr.equal(v.value, ast)) !== -1;
                 }
                 if (tile.text.endsWith("#d")) {
-                    const ast = this.fsGui.cmd.astparser.parse(tile.text.replaceAll("\n#d", "").replaceAll("\n", ""));
+                    const ast = this.fsGui.cmd.astparser.parse(tile.text.replaceAll("||", "|").replaceAll("\n#d", "").replaceAll("\n", ""));
                     if (this.rewards.includes("copygateD")) this.fsGui.showWaitingAst(ast);
                     return Object.values(this.fsGui.formalSystem.deductions).findIndex(v => astmgr.equal(v.value, ast) && v.from.endsWith("*")) !== -1;
                 }
@@ -197,7 +197,7 @@ export class Game {
                 }
                 return false;
             }
-            if (!gateTest()) return false;
+            if (!gateTest()) return true;
             const achievement = this.achievementsTable[tile.name ?? tile.text];
             if (achievement) this.finishAchievement(achievement);
             if (tile.text.endsWith("#imm")) return true;
@@ -378,6 +378,14 @@ export class Game {
                 case "dPow": this.fsGui.addToDeductions("dPow"); return;
                 case "dZ*": this.fsGui.addToDeductions("dZ*"); return;
                 case "dZ<=": this.fsGui.addToDeductions("dZ<="); return;
+                case "dQ": this.fsGui.addToDeductions("dfQ");this.fsGui.addToDeductions("dQ"); return;
+                case "dQop1": this.fsGui.addToDeductions("dQ+");this.fsGui.addToDeductions("dQ-"); return;
+                case "dQ<=": this.fsGui.addToDeductions("dQ<="); return;
+                case "dQ*": this.fsGui.addToDeductions("dQ*"); return;
+                case "dQ/": this.fsGui.addToDeductions("dQ/"); return;
+                case "dR+": this.fsGui.addToDeductions("dR+"); return;
+                case "dR-": this.fsGui.addToDeductions("dR-"); return;
+                case "dR*": this.fsGui.addToDeductions("dR*1"); this.fsGui.addToDeductions("dR*2"); return;
                 case "d<>": this.fsGui.addToDeductions("d<>"); return;
                 case "d<": this.fsGui.addToDeductions("d<"); return;
                 case "dw": this.fsGui.addToDeductions("domega"); return;
@@ -464,6 +472,10 @@ export class Game {
                     return this.fsGui.formalSystem.fastmetarules += "z";
                 case "dZop":
                     return this.fsGui.formalSystem.fastmetarules += "Z";
+                case "dQn":
+                    return this.fsGui.formalSystem.fastmetarules += "Q";
+                case "dRn":
+                    return this.fsGui.formalSystem.fastmetarules += "R";
                 case "apn5-err-out":
                     this.fsGui.cmd.addWrongDeduction("apn5x");
                     text = langMgr.lang === "en" ? langMgr.dataEnInCanvas[tile.text] ?? tile.text : tile.text;
