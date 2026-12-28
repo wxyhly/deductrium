@@ -799,22 +799,22 @@ export const mapData = `
 :%,0$[[dQ*]]解锁有理数的[n]乘法运算
 :%,0#0.142857 <= 1q/7q[n]#p
 :%*,3$获取0.142857g推理素
-:dQ<=,5#$x@N, $y@N, $x>=$y ⊢[n]Q((Z($x,0),Z($y,0))) >= 1q[n]#d
+:dQ<=,5#$x@N, $y@N, ~$y=0, $x>=$y ⊢[n]Q((Z(($x,0)),Z(($y,0)))) >= 1q[n]#d
 :%,5#[[Q+<=]]$x@Q, $y@Q, $z@Q ⊢[n]$x+$y<=$x+$z > $y<=$z[n]#d
 :%,0#Vx:(x@Q\\{0q} > Ey:x*y=1q)[n]#p
 :%,5$[[dQ/]]解锁有理数的[n]除法运算
 :Q+<=,2#$x@Q, $y@Q, $z@Q, $z<=0q ⊢[n]$x<=$y > $x*$z>=$y*$z[n]#d
 :%,2#Vx:(x@Q>x*x>=0q)[n]#p
-:%,1#Vx:Vy:((x@Q&~x<=0&y@Q&~y<=0)>[n]x>=y > 1q/x<=1q/y)[n]#p
+:%,1#Vx:Vy:((x@Q&~x<=0q&y@Q&~y<=0q)>[n]x>=y > 1q/x<=1q/y)[n]#p
 :%,1#~Ex:(x@Q & x*x= -1q)[n]#p
 :%,1#~Ex:(x@Q & x*x= 2q)[n]#p
 :%*,0#通过此门需消耗推理素1g
 :%,1#~Ex:(x@Q & x*x*x= 2q)[n]#p
 :%,1#~Ex:(x@Q & x*x= 7q)[n]#p
-:%,1#Vp:((Prime(p)&p>=2) > [n]~Ex:(x@Q & x*x= Q(Z(p,0),+1)))[n]#p
+:%,1#Vp:((Prime(p)&p>=2) > [n]~Ex:(x@Q & x*x= Q((Z((p,0)),+1))))[n]#p
 :%,1$[[dR]]解锁戴德金分割[n]与实数R
 :%,1#{a@Q||a<=1q&~a=1q}@R[n]#p
-:%*,2$解锁有理数到[n]实数的转换函数Q2R
+:%*,2$[[dQ2R]]解锁有理数到[n]实数的转换函数Q2R
 :%,1@戴德金分割介绍：[n]戴德金分割是一种[n]精确定义实数的方式[n]将有理数集划分为[n]两个非空子集A和B
 :%,2#Vx:Vy:(x@R>y@R>[n]{z@Q||Em:En:(m@x&n@y&z=m+n)}@R)[n]#p
 :%*,5$[[dR+]]解锁实数加法运算
@@ -833,7 +833,7 @@ export const mapData = `
 :%,5$[[dRn]]解锁实数常数定义[n]如dR0、dR-0.3[n]将引入实数0r和-0.3r
 :dQ<=,1#$x@R, $y@R, $z@R ⊢[n]($x+$y)+$z = $x+($y+$z)[n]#d
 :%*,5$[[dR<=]]解锁实数的序关系谓词
-:%,1#x@R, y@R, x>=0r, y>=0r ⊢[n]{z@Q||~Em:En:(m@Q\\x&n@Q\\y&z=m*n)}@R[n]#d
+:%,1#x@R, y@R, x>=0r, y>=0r ⊢[n]{z@Q||(~0q<=z|Em:En:(m@x&n@y&0q<=m&0q<=n&z=m*n))}@R[n]#d
 :%,1$[[dR*]]解锁实数乘法运算
 :ddkeqv,3#Union(R)=Q[n]#p
 :%,1#$x@R, $y@R, $z@R,[n]$x>=0r, $y>=0r, $z>=0r ⊢[n]$x*($y+$z)=$x*$y+$x*$z[n]#d
@@ -846,11 +846,11 @@ export const mapData = `
 :%,1#$x@Qsqrt2, $y@Qsqrt2,[n]~$y=0r ⊢ $x/$y@Qsqrt2[n]#d
 :%*,2$获取1.414g推理素
 :%,1#$x@R, $y@R, $z@R ⊢[n]$x*($y+$z)=$x*$y+$x*$z[n]#d
-:%,1#Va:((a@Pow(R)&~a={})[n] > Vx:(x@a>x<=Union(a)))[n]#p
-:%,1#Va:a<R&~a={}&[n]Eu:(u@R&Vx:(x@a>x<=u))[n]>Union(a)@R[n]#p
+:%,1#Va:((a@Pow(R)&~a={})[n] > Vx:(x@a>x<Union(a)))[n]#p
+:%,1#Va:((a<R&~a={}&[n]Eu:(u@R&Vx:(x@a>x<=u)))[n]>Union(a)@R)[n]#p
 :%*,2$[[dCauchy]]解锁谓词[n]柯西序列Cauchy
 :%,1#Vm:(m@Q>[n]Cauchy({(n,m)||n@N}))[n]#p
-:%,2#Cauchy({(n,Q(+1,Z(n+1,0)))||n@N})[n]#p
+:%,2#Cauchy({(n,Q((+1,Z((n+1,0)))))||n@N})[n]#p
 :%,1$[[dCauchy2R]]解锁柯西序列到[n]戴德金分割实数[n]的转换函数Cauchy2R
 :%,0#[[Cauchy2R@R]]Vx:(Cauchy(x)>[n]Cauchy2R(x)@R)&[n]Vr:(r@R>Ex:(Cauchy(x)[n]&Cauchy2R(x)=r))[n]#p
 :%,1$获取9.99999999999999999999999999999999999999999999999999999999999999g推理素

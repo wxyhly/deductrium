@@ -383,14 +383,17 @@ export class Game {
                 case "dQ<=": this.fsGui.addToDeductions("dQ<="); return;
                 case "dQ*": this.fsGui.addToDeductions("dQ*"); return;
                 case "dQ/": this.fsGui.addToDeductions("dQ/"); return;
+                case "dR": this.fsGui.addToDeductions("ddkCut"); this.fsGui.addToDeductions("dR"); return;
+                case "dQ2R": if (!this.fsGui.deductions.includes("dQ2R")) this.fsGui.addToDeductions("dQ2R"); return;
                 case "dR+": this.fsGui.addToDeductions("dR+"); return;
                 case "dR-": this.fsGui.addToDeductions("dR-"); return;
                 case "dR*": this.fsGui.addToDeductions("dR*1"); this.fsGui.addToDeductions("dR*2"); return;
                 case "dR/": this.fsGui.addToDeductions("dR/1"); this.fsGui.addToDeductions("dR/2"); return;
                 case "dsqrt": this.fsGui.addToDeductions("dsqrt"); return;
-                case "dQsqrt2": this.fsGui.addToDeductions("dQsqrt2");this.fsGui.addToDeductions("dQ2R"); return;
+                case "dQsqrt2": this.fsGui.addToDeductions("dQsqrt2"); if (!this.fsGui.deductions.includes("dQ2R")) this.fsGui.addToDeductions("dQ2R"); return;
                 case "dR<=": this.fsGui.addToDeductions("dR<="); return;
                 case "dCauchy": this.fsGui.addToDeductions("dCauchy"); return;
+                case "dCauchy2R": this.fsGui.addToDeductions("dCauchy2R"); return;
                 case "d<>": this.fsGui.addToDeductions("d<>"); return;
                 case "d<": this.fsGui.addToDeductions("d<"); return;
                 case "dw": this.fsGui.addToDeductions("domega"); return;

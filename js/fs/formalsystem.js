@@ -782,7 +782,7 @@ export class FormalSystem {
             return name;
         if (n) {
             const num = (n[1] === "-" ? "-" : "") + n[2];
-            return this.addDeduction(name, parser.parse(`⊢${num}r = {x@Q|x<=${num}&~x=${num}}`), "算数符号定义");
+            return this.addDeduction(name, parser.parse(`⊢${num}r = {x@Q|x<=${num}q&~x=${num}q}`), "算数符号定义");
         }
         n = name.match(/^dR?([\+\-])?([0-9]|[1-9][0-9]+)\.([0-9]*)r?$/);
         if (!n)

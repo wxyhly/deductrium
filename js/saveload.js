@@ -1,4 +1,5 @@
 import { SavesParser as FsSavesParser } from "./fs/savesparser.js";
+import { nameMap } from "./hy/maploader.js";
 import { calcMaxReachOrd } from "./hy/ordinal.js";
 import { SavesParser as HySavesParser } from "./hy/savesparser.js";
 import { TR } from "./lang.js";
@@ -77,6 +78,18 @@ export class GameSaveLoad {
             const fs_enableMIFFT_RP = game.fsGui.enableMIFFT_RP;
             new FsSavesParser(game.creative).deserialize(game.fsGui, fsdata);
             game.fsGui.enableMIFFT_RP = fs_enableMIFFT_RP;
+            // 26-12-28: these tiles used to grant nothing. Give their rules to saves that already took them;
+            // this must follow FsSavesParser.deserialize, which replaces the rule list. The Q2R tile had no name then,
+            // so old saves recorded its position instead.
+            const taken = JSON.parse(globaldata)[0];
+            for (const [tile, ...rules] of [["dR", "ddkCut", "dR"], ["dQ2R", "dQ2R"], ["dCauchy2R", "dCauchy2R"]]) {
+                if (!taken.includes(tile) && !taken.includes(nameMap.get(tile)))
+                    continue;
+                for (const rule of rules) {
+                    if (!game.fsGui.deductions.includes(rule))
+                        game.fsGui.addToDeductions(rule);
+                }
+            }
             new TtSavesParser().deserialize(game.ttGui, ttdata);
             localStorage.setItem(this.storageKey, str);
             document.getElementById("gamemode").innerText = TR(game.creative ? "[创造模式]" : "[生存模式]");
