@@ -144,7 +144,7 @@ export class Assist {
                 if (Core.getFreeVars(fnbody3).has(fnparam))
                     tactics.push("rwb " + val);
             }
-            if (this.isIndType(typ)) {
+            if (this.isIndType(typ, g.context)) {
                 tactics.push("destruct " + val);
             }
             try {
@@ -213,9 +213,56 @@ export class Assist {
             }
         }
     }
-    isIndType(typ) {
-        return (typ.name === "nat" || typ.name === "Bool" || typ.name === "I" || typ.name === "Z" || typ.name === "S1" || typ.name === "Ord" || typ.name === "True" || typ.name === "False" || (typ.type === "apply" && (typ.nodes[0].name === "Sus" || typ.nodes[0].name === "List" || typ.nodes[0].name === "Option" || typ.nodes[0].name === "Even" || typ.nodes[0]?.nodes?.[0]?.nodes?.[0]?.name === "Pushout"))
-            || typ.type === "+" || typ.type === "[[]]" || typ.type === "X" || typ.type === "S" || typ.type === "W" || (!Assist.disableDestructEq && ((typ.type === "=") || typ.nodes?.[0]?.nodes?.[0]?.name === "eq")));
+    // Resolve the registered eliminator name (e.g. "ind_Sus") of an inductive type.
+    // Type aliases such as S3 := Sus S2 / Join / Wedge are unfolded first, and the
+    // name is derived from the registered ind_* constants instead of a hard-coded
+    // whitelist, so any HIT declared via @解构 is supported automatically.
+    resolveIndName(typ, context = []) {
+        const findByHead = (t) => {
+            if (!t)
+                return null;
+            const tryName = (name) => {
+                const ind = "ind_" + name;
+                const st = core.state;
+                if (st.sysTypes[ind] || st.sysTypes["@" + ind] || st.sysDefs[ind] || st.defTypes?.[ind])
+                    return ind;
+                return null;
+            };
+            if (t.type === "=" || t.type === "eq")
+                return Assist.disableDestructEq ? null : tryName("eq");
+            if (t.type === "+")
+                return tryName("Sum");
+            if (t.type === "X" || t.type === "S")
+                return tryName("Prod");
+            if (t.type === "W")
+                return tryName("W");
+            if (t.type === "[[]]")
+                return tryName("Trunc");
+            let head = t;
+            while (head.type === "apply")
+                head = head.nodes[0];
+            if (head.type !== "var" || !head.name)
+                return null;
+            const name = head.name.replace(/^@/, "");
+            if (name === "eq")
+                return Assist.disableDestructEq ? null : tryName("eq");
+            return tryName(name);
+        };
+        const direct = findByHead(typ);
+        if (direct)
+            return direct;
+        // unfold definitions/aliases (S3 -> Sus S2, Join a b -> Pushout ...) and retry
+        try {
+            const expanded = Core.clone(typ);
+            core.whnf(expanded, context, false);
+            return findByHead(expanded);
+        }
+        catch (e) {
+            return null;
+        }
+    }
+    isIndType(typ, context = []) {
+        return !!this.resolveIndName(typ, context);
     }
     intro(s) {
         s = s.trim();
@@ -890,13 +937,13 @@ export class Assist {
             this.goal.unshift(goal);
             throw e;
         }
-        if (!this.isIndType(nType)) {
+        if (!this.isIndType(nType, goal.context)) {
             this.goal.unshift(goal);
             throw TR("只能解构解锁的归纳类型的变量");
         }
         const excludedSet = new Set(goal.context.map(e => e[0]));
         Core.getFreeVars(goal.type, excludedSet);
-        const indFnName = "ind_" + ((nType.nodes?.[0]?.name === "Sus" || nType.nodes?.[0]?.name === "List" || nType.nodes?.[0]?.name === "Option" || nType.nodes?.[0]?.name === "Even") ? nType.nodes[0].name : (nType.nodes?.[0]?.nodes?.[0]?.name === "eq" || nType.type === "=") ? "eq" : nType.type === "+" ? "Sum" : nType.type === "X" ? "Prod" : nType.type === "[[]]" ? "Trunc" : nType.type === "S" ? "Prod" : nType.type === "W" ? "W" : nType.nodes?.[0]?.nodes?.[0]?.nodes?.[0]?.name === "Pushout" ? "Pushout" : nType.name);
+        const indFnName = this.resolveIndName(nType, goal.context);
         // x in x=y, just parameter for types 
         // nType.nodes?.[0]?.name === "Sus" ? [nType.nodes[1]] :
         const typeParams = nType.nodes?.[0]?.nodes?.[0]?.name === "eq" ? [nType.nodes[0].nodes[1]] : nType.type === "=" ? [nType.nodes[0]] : nType.type === "X" ? [wrapLambda("L", Core.getNewName("x", excludedSet), nType.nodes[0], nType.nodes[1])] : nType.type === "S" || nType.type === "W" ? [wrapLambda("L", nType.name, nType.nodes[0], nType.nodes[1])] : [];
